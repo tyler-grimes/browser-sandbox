@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Sandbox - Dev Panel</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+      background-color: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #3e3e3e;
+      padding-bottom: 15px;
+    }
+
+    h1 {
+      color: #4ec9b0;
+      font-size: 1.8rem;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .refresh-btn {
+      background: #4ec9b0;
+      color: #1e1e1e;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .refresh-btn:hover {
+      background: #5edcc4;
+    }
+
+    .search-container {
+      background: #2d2d2d;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 15px;
+      background: #1e1e1e;
+      border: 2px solid #3e3e3e;
+      border-radius: 6px;
+      color: #d4d4d4;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: #4ec9b0;
+    }
+
+    .search-info {
+      margin-top: 10px;
+      color: #858585;
+      font-size: 0.9rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #2d2d2d;
+      padding: 20px;
+      border-radius: 8px;
+      border-left: 4px solid #4ec9b0;
+    }
+
+    .stat-card h3 {
+      color: #858585;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      font-weight: normal;
+    }
+
+    .stat-card .value {
+      font-size: 2rem;
+      color: #4ec9b0;
+      font-weight: bold;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #3e3e3e;
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      color: #858585;
+      padding: 12px 24px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: #d4d4d4;
+    }
+
+    .tab.active {
+      color: #4ec9b0;
+      border-bottom-color: #4ec9b0;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .table-container {
+      background: #2d2d2d;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    thead {
+      background: #1e1e1e;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px;
+      color: #4ec9b0;
+      font-weight: 600;
+      border-bottom: 2px solid #3e3e3e;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #3e3e3e;
+      vertical-align: top;
+    }
+
+    tr:hover {
+      background: #3e3e3e;
+    }
+
+    .highlight {
+      background-color: #4a4a00;
+      color: #ffff00;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .session-id, .code {
+      font-family: 'Courier New', monospace;
+      color: #ce9178;
+      font-size: 0.85rem;
+    }
+
+    .timestamp {
+      color: #858585;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .role-user {
+      color: #4ec9b0;
+      font-weight: bold;
+    }
+
+    .role-assistant {
+      color: #c586c0;
+      font-weight: bold;
+    }
+
+    .message-content {
+      max-width: 600px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      line-height: 1.5;
+    }
+
+    .action-type {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .action-navigation {
+      background: #4ec9b033;
+      color: #4ec9b0;
+    }
+
+    .action-click {
+      background: #569cd633;
+      color: #569cd6;
+    }
+
+    .action-page_load {
+      background: #dcdcaa33;
+      color: #dcdcaa;
+    }
+
+    .action-iframe_interaction {
+      background: #85858533;
+      color: #858585;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: #858585;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .filter-controls label {
+      color: #858585;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .filter-controls input[type="checkbox"] {
+      cursor: pointer;
+    }
+
+    .url-link {
+      color: #569cd6;
+      word-break: break-all;
+    }
+
+    .no-results {
+      background: #2d2d2d;
+      padding: 40px;
+      text-align: center;
+      color: #858585;
+      border-radius: 8px;
+    }
+
+    .export-btn {
+      background: #569cd6;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .export-btn:hover {
+      background: #6aaed6;
+    }
+
+    /* By Session View Styles */
+    .session-view {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      height: 70vh;
+    }
+
+    .session-list-panel {
+      background: #2d2d2d;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .session-list-item {
+      background: #3e3e3e;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border-left: 4px solid #569cd6;
+    }
+
+    .session-list-item:hover {
+      background: #4e4e4e;
+    }
+
+    .session-list-item.selected {
+      border-left-color: #4ec9b0;
+      background: #4e4e4e;
+    }
+
+    .session-list-item .title {
+      color: #9cdcfe;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .session-list-item .session-id-short {
+      color: #858585;
+      font-size: 0.8rem;
+      font-family: 'Courier New', monospace;
+      margin-bottom: 5px;
+    }
+
+    .session-list-item .meta {
+      color: #858585;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+
+    .session-details-panel {
+      background: #2d2d2d;
+      border-radius: 8px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .session-header-info {
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      border-left: 4px solid #4ec9b0;
+    }
+
+    .session-header-info h3 {
+      color: #4ec9b0;
+      margin-bottom: 10px;
+    }
+
+    .session-header-info .info-row {
+      display: flex;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .session-header-info .label {
+      color: #858585;
+      width: 120px;
+    }
+
+    .session-header-info .value {
+      color: #d4d4d4;
+      font-family: 'Courier New', monospace;
+    }
+
+    .section-title {
+      color: #9cdcfe;
+      font-size: 1.1rem;
+      margin: 25px 0 15px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #3e3e3e;
+    }
+
+    .message-pair {
+      background: #1e1e1e;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #3e3e3e;
+    }
+
+    .chat-message-item {
+      background: #3e3e3e;
+      padding: 15px;
+      margin-bottom: 0;
+      border-radius: 6px;
+      border-left: 4px solid #569cd6;
+    }
+
+    .chat-message-item.user {
+      border-left-color: #4ec9b0;
+      margin-bottom: 10px;
+    }
+
+    .chat-message-item.assistant {
+      border-left-color: #c586c0;
+    }
+
+    .chat-message-item .message-header-inline {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .chat-message-item .role-badge {
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+
+    .chat-message-item.user .role-badge {
+      color: #4ec9b0;
+    }
+
+    .chat-message-item.assistant .role-badge {
+      color: #c586c0;
+    }
+
+    .chat-message-item .content-text {
+      color: #d4d4d4;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .link-item {
+      background: #3e3e3e;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      border-left: 4px solid #4ec9b0;
+    }
+
+    .link-item .link-url {
+      color: #569cd6;
+      font-size: 0.9rem;
+      word-break: break-all;
+      margin-bottom: 5px;
+    }
+
+    .link-item .link-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #858585;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+
+    .badge-count {
+      background: #4ec9b033;
+      color: #4ec9b0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔍 Browser Sandbox - Dev Panel</h1>
+      <div class="header-controls">
+        <button class="export-btn" onclick="exportData()">📥 Export All</button>
+        <button class="refresh-btn" onclick="loadData()">🔄 Refresh</button>
+      </div>
+    </header>
+
+    <div class="search-container">
+      <input
+        type="text"
+        class="search-box"
+        id="searchBox"
+        placeholder="Search across all tables (sessions, messages, actions)..."
+        oninput="handleSearch()"
+      >
+      <div class="search-info" id="searchInfo">
+        Press Enter or type to search. Searches across all fields in all tables.
+      </div>
+    </div>
+
+    <div class="stats" id="stats">
+      <!-- Stats will be populated here -->
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('by-session')">👤 By Session</button>
+      <button class="tab" onclick="switchTab('sessions')">📊 Sessions</button>
+      <button class="tab" onclick="switchTab('messages')">💬 Chat Messages</button>
+      <button class="tab" onclick="switchTab('actions')">🌐 Browser Actions</button>
+    </div>
+
+    <div id="by-session" class="tab-content active">
+      <div class="session-view">
+        <div class="session-list-panel">
+          <h3 style="color: #4ec9b0; margin-bottom: 15px;">Select a Session</h3>
+          <div id="sessionListPanel">
+            <div class="empty-state">Loading sessions...</div>
+          </div>
+        </div>
+        <div class="session-details-panel" id="sessionDetailsPanel">
+          <div class="empty-state">Select a session to view details</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sessions" class="tab-content">
+      <div class="table-container">
+        <table id="sessionsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Session ID</th>
+              <th>Article Title</th>
+              <th>Started At</th>
+              <th>Ended At</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="messages" class="tab-content">
+      <div class="table-container">
+        <table id="messagesTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Session ID</th>
+              <th>Role</th>
+              <th>Content</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="5" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="actions" class="tab-content">
+      <div class="filter-controls">
+        <label>
+          <input type="checkbox" id="hideWebpack" checked onchange="handleSearch()">
+          Hide webpack messages
+        </label>
+        <label>
+          <input type="checkbox" id="showNavigationOnly" onchange="handleSearch()">
+          Show navigation only
+        </label>
+      </div>
+      <div class="table-container">
+        <table id="actionsTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Session ID</th>
+              <th>Action Type</th>
+              <th>URL</th>
+              <th>Details</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="6" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allData = {
+      sessions: [],
+      messages: [],
+      actions: []
+    };
+
+    let searchQuery = '';
+
+    async function loadData() {
+      try {
+        const response = await fetch('/api/admin/all-data');
+        const data = await response.json();
+
+        allData = {
+          sessions: data.sessions,
+          messages: data.messages,
+          actions: data.actions
+        };
+
+        displayStats(data);
+        displaySessionList();
+        handleSearch();
+
+      } catch (error) {
+        console.error('Error loading data:', error);
+      }
+    }
+
+    function displayStats(data) {
+      const statsHtml = `
+        <div class="stat-card">
+          <h3>Total Sessions</h3>
+          <div class="value">${data.sessions.length}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Chat Messages</h3>
+          <div class="value">${data.messages.length}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Browser Actions</h3>
+          <div class="value">${data.actions.length}</div>
+        </div>
+        <div class="stat-card">
+          <h3>Latest Activity</h3>
+          <div class="value" style="font-size: 1rem; margin-top: 5px;">
+            ${data.messages.length > 0 ? new Date(data.messages[data.messages.length - 1].timestamp).toLocaleTimeString() : 'N/A'}
+          </div>
+        </div>
+      `;
+      document.getElementById('stats').innerHTML = statsHtml;
+    }
+
+    function handleSearch() {
+      searchQuery = document.getElementById('searchBox').value.toLowerCase();
+
+      const filteredData = {
+        sessions: filterSessions(allData.sessions),
+        messages: filterMessages(allData.messages),
+        actions: filterActions(allData.actions)
+      };
+
+      displaySessionList();
+      displaySessions(filteredData.sessions);
+      displayMessages(filteredData.messages);
+      displayActionsTable(filteredData.actions);
+
+      updateSearchInfo(filteredData);
+    }
+
+    function filterSessions(sessions) {
+      if (!searchQuery) return sessions;
+
+      return sessions.filter(session => {
+        return (
+          session.session_id.toLowerCase().includes(searchQuery) ||
+          (session.article_title && session.article_title.toLowerCase().includes(searchQuery)) ||
+          (session.started_at && session.started_at.toLowerCase().includes(searchQuery))
+        );
+      });
+    }
+
+    function filterMessages(messages) {
+      if (!searchQuery) return messages;
+
+      return messages.filter(msg => {
+        return (
+          msg.session_id.toLowerCase().includes(searchQuery) ||
+          msg.role.toLowerCase().includes(searchQuery) ||
+          msg.content.toLowerCase().includes(searchQuery) ||
+          msg.timestamp.toLowerCase().includes(searchQuery)
+        );
+      });
+    }
+
+    function filterActions(actions) {
+      let filtered = actions;
+
+      // Apply filters
+      const hideWebpack = document.getElementById('hideWebpack').checked;
+      const showNavigationOnly = document.getElementById('showNavigationOnly').checked;
+
+      if (hideWebpack) {
+        filtered = filtered.filter(action => {
+          try {
+            const details = JSON.parse(action.details || '{}');
+            return !(details.type === 'message' &&
+                    (details.data?.type === 'webpackOk' || details.data?.type === 'webpackClose'));
+          } catch {
+            return true;
+          }
+        });
+      }
+
+      if (showNavigationOnly) {
+        filtered = filtered.filter(action => action.action_type === 'navigation');
+      }
+
+      // Apply search
+      if (searchQuery) {
+        filtered = filtered.filter(action => {
+          return (
+            action.session_id.toLowerCase().includes(searchQuery) ||
+            action.action_type.toLowerCase().includes(searchQuery) ||
+            (action.url && action.url.toLowerCase().includes(searchQuery)) ||
+            (action.details && action.details.toLowerCase().includes(searchQuery)) ||
+            action.timestamp.toLowerCase().includes(searchQuery)
+          );
+        });
+      }
+
+      return filtered;
+    }
+
+    function updateSearchInfo(filteredData) {
+      const info = document.getElementById('searchInfo');
+      if (searchQuery) {
+        const total = filteredData.sessions.length + filteredData.messages.length + filteredData.actions.length;
+        info.textContent = `Found ${total} results: ${filteredData.sessions.length} sessions, ${filteredData.messages.length} messages, ${filteredData.actions.length} actions`;
+      } else {
+        info.textContent = 'Press Enter or type to search. Searches across all fields in all tables.';
+      }
+    }
+
+    function highlightText(text, query) {
+      if (!query || !text) return escapeHtml(String(text));
+
+      const escaped = escapeHtml(String(text));
+      const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+      return escaped.replace(regex, '<span class="highlight">$1</span>');
+    }
+
+    function displaySessions(sessions) {
+      const tbody = document.querySelector('#sessionsTable tbody');
+
+      if (sessions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No sessions found</td></tr>';
+        return;
+      }
+
+      const html = sessions.map(session => `
+        <tr>
+          <td>${session.id}</td>
+          <td class="session-id">${highlightText(session.session_id, searchQuery)}</td>
+          <td>${highlightText(session.article_title || 'N/A', searchQuery)}</td>
+          <td class="timestamp">${highlightText(new Date(session.started_at).toLocaleString(), searchQuery)}</td>
+          <td class="timestamp">${session.ended_at ? highlightText(new Date(session.ended_at).toLocaleString(), searchQuery) : 'Active'}</td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = html;
+    }
+
+    function displayMessages(messages) {
+      const tbody = document.querySelector('#messagesTable tbody');
+
+      if (messages.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No messages found</td></tr>';
+        return;
+      }
+
+      const html = messages.map(msg => `
+        <tr>
+          <td>${msg.id}</td>
+          <td class="session-id">${highlightText(msg.session_id.substring(0, 25), searchQuery)}...</td>
+          <td><span class="role-${msg.role}">${highlightText(msg.role, searchQuery)}</span></td>
+          <td class="message-content">${highlightText(msg.content, searchQuery)}</td>
+          <td class="timestamp">${highlightText(new Date(msg.timestamp).toLocaleString(), searchQuery)}</td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = html;
+    }
+
+    function displayActionsTable(actions) {
+      const tbody = document.querySelector('#actionsTable tbody');
+
+      if (actions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No actions found</td></tr>';
+        return;
+      }
+
+      const html = actions.map(action => `
+        <tr>
+          <td>${action.id}</td>
+          <td class="session-id">${highlightText(action.session_id.substring(0, 25), searchQuery)}...</td>
+          <td><span class="action-type action-${action.action_type}">${highlightText(action.action_type, searchQuery)}</span></td>
+          <td class="url-link">${action.url ? highlightText(action.url, searchQuery) : '-'}</td>
+          <td class="code">${highlightText((action.details || '').substring(0, 50), searchQuery)}${action.details && action.details.length > 50 ? '...' : ''}</td>
+          <td class="timestamp">${highlightText(new Date(action.timestamp).toLocaleString(), searchQuery)}</td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = html;
+    }
+
+    function switchTab(tabName) {
+      // Update tab buttons
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(allData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `browser-sandbox-data-${Date.now()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // By Session View Functions
+    let selectedSession = null;
+
+    function displaySessionList() {
+      const container = document.getElementById('sessionListPanel');
+
+      if (allData.sessions.length === 0) {
+        container.innerHTML = '<div class="empty-state">No sessions found</div>';
+        return;
+      }
+
+      const html = allData.sessions.map(session => {
+        const messageCount = allData.messages.filter(m => m.session_id === session.session_id).length;
+        const actionCount = allData.actions.filter(a => a.session_id === session.session_id).length;
+
+        return `
+          <div class="session-list-item ${selectedSession === session.session_id ? 'selected' : ''}"
+               onclick="selectSessionForView('${session.session_id}')">
+            <div class="title">${session.article_title || 'Untitled Session'}</div>
+            <div class="session-id-short">${session.session_id.substring(0, 30)}...</div>
+            <div class="meta">
+              <span>${new Date(session.started_at).toLocaleString()}</span>
+              <span>
+                <span class="badge badge-count">${messageCount} msgs</span>
+                <span class="badge badge-count">${actionCount} actions</span>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function selectSessionForView(sessionId) {
+      selectedSession = sessionId;
+
+      // Update selected state in list
+      document.querySelectorAll('.session-list-item').forEach(item => {
+        item.classList.remove('selected');
+      });
+      event.target.closest('.session-list-item').classList.add('selected');
+
+      // Display session details
+      displaySessionDetails(sessionId);
+    }
+
+    function displaySessionDetails(sessionId) {
+      const container = document.getElementById('sessionDetailsPanel');
+      const session = allData.sessions.find(s => s.session_id === sessionId);
+      const messages = allData.messages.filter(m => m.session_id === sessionId);
+      const actions = allData.actions.filter(a => a.session_id === sessionId);
+
+      // Sort messages by timestamp (oldest first)
+      messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+      // Filter out webpack noise from actions
+      const realActions = actions.filter(action => {
+        try {
+          const details = JSON.parse(action.details || '{}');
+          return !(details.type === 'message' &&
+                  (details.data?.type === 'webpackOk' || details.data?.type === 'webpackClose'));
+        } catch {
+          return true;
+        }
+      });
+
+      // Sort actions by timestamp (oldest first)
+      realActions.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+      // Get unique links/URLs
+      const links = realActions.filter(a => a.url && a.url !== '');
+
+      let html = `
+        <div class="session-header-info">
+          <h3>${session.article_title || 'Untitled Session'}</h3>
+          <div class="info-row">
+            <span class="label">Session ID:</span>
+            <span class="value">${session.session_id}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Started:</span>
+            <span class="value">${new Date(session.started_at).toLocaleString()}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Status:</span>
+            <span class="value">${session.ended_at ? 'Ended' : 'Active'}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Messages:</span>
+            <span class="value">${messages.length} (${messages.filter(m => m.role === 'user').length} user, ${messages.filter(m => m.role === 'assistant').length} assistant)</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Links Visited:</span>
+            <span class="value">${links.length}</span>
+          </div>
+        </div>
+
+        <div class="section-title">💬 Conversation (Chronological Order - First to Last)</div>
+      `;
+
+      if (messages.length === 0) {
+        html += '<div class="empty-state">No messages in this session</div>';
+      } else {
+        // Group messages by user-assistant pairs
+        let conversationHtml = '';
+        for (let i = 0; i < messages.length; i++) {
+          const msg = messages[i];
+
+          if (msg.role === 'user') {
+            // User message
+            conversationHtml += `
+              <div class="message-pair">
+                <div class="chat-message-item user">
+                  <div class="message-header-inline">
+                    <span class="role-badge">👤 User Question</span>
+                    <span class="timestamp">${new Date(msg.timestamp).toLocaleString()}</span>
+                  </div>
+                  <div class="content-text">${escapeHtml(msg.content)}</div>
+                </div>
+            `;
+
+            // Check if next message is assistant response
+            if (i + 1 < messages.length && messages[i + 1].role === 'assistant') {
+              const assistantMsg = messages[i + 1];
+              conversationHtml += `
+                <div class="chat-message-item assistant">
+                  <div class="message-header-inline">
+                    <span class="role-badge">🤖 AI Response</span>
+                    <span class="timestamp">${new Date(assistantMsg.timestamp).toLocaleString()}</span>
+                  </div>
+                  <div class="content-text">${escapeHtml(assistantMsg.content)}</div>
+                </div>
+              `;
+              i++; // Skip next message since we already displayed it
+            }
+
+            conversationHtml += '</div>';
+          } else if (msg.role === 'assistant') {
+            // Standalone assistant message (no preceding user message)
+            conversationHtml += `
+              <div class="message-pair">
+                <div class="chat-message-item assistant">
+                  <div class="message-header-inline">
+                    <span class="role-badge">🤖 AI Response</span>
+                    <span class="timestamp">${new Date(msg.timestamp).toLocaleString()}</span>
+                  </div>
+                  <div class="content-text">${escapeHtml(msg.content)}</div>
+                </div>
+              </div>
+            `;
+          }
+        }
+        html += conversationHtml;
+      }
+
+      html += '<div class="section-title">🔗 Links & URLs Accessed (Chronological Order)</div>';
+
+      if (links.length === 0) {
+        html += '<div class="empty-state">No links accessed in this session</div>';
+      } else {
+        html += links.map(link => `
+          <div class="link-item">
+            <div class="link-url">${escapeHtml(link.url)}</div>
+            <div class="link-meta">
+              <span class="action-type action-${link.action_type}">${link.action_type}</span>
+              <span class="timestamp">${new Date(link.timestamp).toLocaleString()}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      container.innerHTML = html;
+    }
+
+    // Load data on page load
+    loadData();
+
+    // Auto-refresh every 5 seconds
+    setInterval(loadData, 5000);
+
+    // Handle Enter key in search
+    document.getElementById('searchBox').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        handleSearch();
+      }
+    });
+  </script>
+</body>
+</html>
